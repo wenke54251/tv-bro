@@ -1,0 +1,28 @@
+name: TV Nexus development build
+on:
+  push:
+    branches: [develop]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [GeckoExcluded, GeckoIncluded]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: temurin
+      - name: Build and test
+        run: ./gradlew --no-daemon assembleGeneric${{ matrix.engine }}Debug testGeneric${{ matrix.engine }}DebugUnitTest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tv-nexus-${{ matrix.engine }}-debug
+          path: app/build/outputs/apk/**/debug/*.apk
+          if-no-files-found: error
