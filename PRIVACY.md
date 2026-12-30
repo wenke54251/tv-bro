@@ -1,8 +1,8 @@
 ### Privacy policy ###
 
-**Last updated:** November 10, 2026
+**Last updated:** December 30, 2026
 
-This policy describes how **TV Bro** (“the application”) handles information. The application is open-source software. The primary author is **Fedir Tsapana**. Development may also involve a **changing set of voluntary contributors**; you can see the current list on the [GitHub contributors page](https://github.com/truefedex/tv-bro/graphs/contributors).
+This policy describes how **TV Nexus** (“the application”) handles information. The application is open-source software. TV Nexus is an independent fork of BSD-licensed TV Bro.
 
 ---
 
@@ -10,13 +10,13 @@ This policy describes how **TV Bro** (“the application”) handles information
 
 The current version of the application **does not collect personal data** and **does not transmit analytics or usage data** from your device to us or to third-party analytics services as part of the app’s own behavior.
 
-#### Earlier versions ####
+#### Local network sending
 
-**Older releases** of the application may have included **Firebase Crashlytics** (or similar crash-reporting tooling) that could send **crash diagnostics** to Google’s infrastructure. Those reports, when enabled, were handled under Google’s terms and privacy practices applicable at the time. If you use an old build, consult that build’s documentation or source to confirm what was included.
+The receive screen uses a temporary local HTTP server with a per-session key. Links, text and files are sent directly between devices on the same network, not through an upstream cloud inbox. Use only a trusted network; HTTP traffic is not encrypted. Closing the receive screen stops new requests.
 
 #### Websites you visit ####
 
-TV Bro is a **web browser**. When you browse the internet:
+TV Nexus is a **web browser**. When you browse the internet:
 
 - **Websites, networks, and services you use** may collect, store, and process data according to **their own** privacy policies and practices.
 - **Your device, ISP, DNS provider, and other intermediaries** may see network activity when you load pages or use online services.
@@ -49,7 +49,7 @@ We may update this policy from time to time. The **“Last updated”** date at 
 #### Contact ####
 
 For privacy-related questions about this project, you may reach the author via the contact options linked from the official project page:  
-https://github.com/truefedex/tv-bro
+https://github.com/wenke54251/tv-bro
 
 ---
 

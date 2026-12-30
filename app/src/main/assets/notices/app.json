@@ -1,5 +1,14 @@
 [
   {
+    "id": "tvbro-upstream",
+    "name": "TV Bro (upstream code)",
+    "license": "BSD 3-Clause License",
+    "licenseFile": "bsd-tvbro.txt",
+    "copyright": "Copyright (c) 2017-2026, Fedir Tsapana",
+    "url": "https://github.com/truefedex/tv-bro",
+    "note": "Independent fork; not endorsed by upstream."
+  },
+  {
     "id": "androidx",
     "name": "AndroidX",
     "license": "Apache License 2.0",
@@ -104,6 +113,6 @@
     "id": "search-engine-logos",
     "name": "Search engine logos",
     "license": "Trademarks of their owners",
-    "note": "The logos of Google, Bing, Yahoo!, DuckDuckGo, Yandex and Startpage on the home page are trademarks of their owners. They are used only to show which search engine is chosen; TV Bro is not affiliated with or endorsed by them."
+    "note": "The logos of Google, Bing, Yahoo!, DuckDuckGo, Yandex and Startpage on the home page are trademarks of their owners. They are used only to show which search engine is chosen; TV Nexus is not affiliated with or endorsed by them."
   }
 ]

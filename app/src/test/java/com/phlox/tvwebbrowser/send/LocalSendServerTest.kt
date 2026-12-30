@@ -97,11 +97,11 @@ class LocalSendServerTest {
     }
 
     @Test
-    fun theSiteAsksWhetherTheTvIsThere() {
+    fun upstreamSiteCannotReadThePing() {
         val answer = ping("https://tvbro.phlox.dev")
         assertTrue(answer, answer.startsWith("HTTP/1.1 200"))
-        assertTrue(answer, answer.contains("\r\nAccess-Control-Allow-Origin: https://tvbro.phlox.dev\r\n"))
-        assertEquals("tvbro", JSONObject(answer.substringAfter("\r\n\r\n")).getString("app"))
+        assertFalse(answer, answer.contains("Access-Control-Allow-Origin"))
+        assertEquals("tvnexus", JSONObject(answer.substringAfter("\r\n\r\n")).getString("app"))
         //other sites can not read the answer
         assertFalse(ping("https://evil.example").contains("Access-Control-Allow-Origin"))
     }

@@ -101,7 +101,7 @@ the QR code with the short address, and what can be sent, the state of the conne
           android:textStyle="bold"
           android:textColor="?attr/tbColorDsInk"
           android:textSize="@dimen/ds_text_address"
-          tools:text="tvbro.phlox.dev/c/K7Q2M9XP" />
+          tools:text="http://192.168.0.120:8765/#k=…" />
     </LinearLayout>
 
     <LinearLayout

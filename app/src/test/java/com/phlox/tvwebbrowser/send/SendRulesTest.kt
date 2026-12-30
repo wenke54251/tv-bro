@@ -67,17 +67,12 @@ class SendRulesTest {
     }
 
     @Test
-    fun linksAndCodes() {
-        val inbox = SendLinks.newInbox()
-        assertEquals(22, inbox.length)
-        assertTrue(inbox.all { it.isLetterOrDigit() || it == '-' || it == '_' })
-        assertEquals("https://tvbro.phlox.dev/send/#$inbox", SendLinks.pageUrl(inbox))
-        //never under /sync, which 3.0 betas open in the app
-        assertFalse(SendLinks.pageUrl(inbox).startsWith("https://tvbro.phlox.dev/sync"))
-        val code = SendLinks.newCode()
-        assertEquals(SendLinks.CODE_LENGTH, code.length)
-        assertTrue(code.all { it in SendLinks.CODE_ALPHABET })
-        assertEquals("tvbro.phlox.dev/c/$code", SendLinks.codeAddress(code))
+    fun localLinksUseAnEphemeralFragmentKey() {
+        val key = SendLinks.newKey()
+        assertEquals(22, key.length)
+        assertTrue(key.all { it.isLetterOrDigit() || it == '-' || it == '_' })
+        assertEquals("http://192.168.1.5:8765/#k=$key", SendLinks.localPageUrl("192.168.1.5", 8765, key))
+        assertFalse(key == SendLinks.newKey())
     }
 
     @Test

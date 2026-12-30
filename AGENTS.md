@@ -1,5 +1,9 @@
 # AGENTS.md
 
+## TV Nexus fork overrides (develop)
+
+TV Nexus V0.1 uses independent application IDs and version 0.1.0. The internal Kotlin/Java namespace and engine APIs remain upstream-compatible intentionally. The upstream update, Qwant partner ID, cloud inbox, cloud links and release-publishing workflow are disabled; use LAN-only QR sending and the develop `nexus-ci.yml` workflow. The home page is packaged locally under the reserved `tvnexus.invalid` origin. Original branding and the upstream BSD license are retained separately. The remaining upstream architecture notes describe the baseline and do not override these fork decisions.
+
 Guidance for AI coding agents working in this repository.
 
 ## Project

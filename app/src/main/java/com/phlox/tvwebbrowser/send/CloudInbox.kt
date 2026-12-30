@@ -28,11 +28,10 @@ import java.net.URLEncoder
  * messages, and nobody list them.
  */
 class CloudInbox(
-    private val databaseUrl: String = DATABASE_URL,
+    private val databaseUrl: String = "",
     private val connect: (URL) -> HttpURLConnection = { AppProxy.open(it) as HttpURLConnection }
 ) {
     companion object {
-        const val DATABASE_URL = "https://tv-bro-3546c.firebaseio.com"
         private const val CONNECT_TIMEOUT = 15_000
         private const val READ_TIMEOUT = 20_000
         /** The server sends keep-alive events every 30 s or so */
@@ -74,6 +73,7 @@ class CloudInbox(
     suspend fun deleteMessage(inbox: String, key: String) = write("DELETE", "inbox/${encode(inbox)}/msgs/${encode(key)}", null)
 
     private suspend fun write(method: String, path: String, json: JSONObject?) = withContext(Dispatchers.IO) {
+        if (databaseUrl.isBlank()) throw IOException("Cloud inbox is disabled")
         val connection = connect(URL("$databaseUrl/$path.json"))
         try {
             connection.requestMethod = method
@@ -103,6 +103,7 @@ class CloudInbox(
      */
     suspend fun listen(inbox: String, onMessages: (messages: List<Message>, initial: Boolean) -> Unit) =
         withContext(Dispatchers.IO) {
+            if (databaseUrl.isBlank()) throw IOException("Cloud inbox is disabled")
             val connection = connect(URL("$databaseUrl/inbox/${encode(inbox)}/msgs.json"))
             coroutineScope {
                 //a blocked read ends only when the connection is closed

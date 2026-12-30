@@ -59,7 +59,6 @@ import com.phlox.tvwebbrowser.browser.CurrentTabState
 import com.phlox.tvwebbrowser.databinding.ActivityMainBinding
 import com.phlox.tvwebbrowser.model.BrowserTab
 import com.phlox.tvwebbrowser.model.Download
-import com.phlox.tvwebbrowser.send.CloudInbox
 import com.phlox.tvwebbrowser.send.LocalSendPage
 import com.phlox.tvwebbrowser.send.SendRules
 import com.phlox.tvwebbrowser.send.SendSession
@@ -1010,7 +1009,7 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
 
     /** Waits for what other devices send while the screen of sending is open */
     private val sendSettings = SendSettings(activity, AppContext.provideConfig().prefs)
-    private val sendSession = SendSession(sendSettings, CloudInbox(), lifecycleScope, TVBro.container.appScope,
+    private val sendSession = SendSession(sendSettings,
         object : SendSession.Host {
             private val page = LocalSendPage(activity, sendSettings.deviceName)
 

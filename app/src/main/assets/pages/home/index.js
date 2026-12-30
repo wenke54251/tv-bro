@@ -11,7 +11,7 @@ var searchEngineUrlMap = {
     };
 var recommendationsToDisplay = [];
 
-//GeckoView shows this page as a page of TV Bro's extension, which talks to the app through the extension
+//GeckoView shows this page as a page of TV Nexus's extension, which talks to the app through the extension
 //messaging (WebView adds TVBro to the page itself)
 if (!window.TVBro && typeof browser !== "undefined" && browser.runtime && browser.runtime.connectNative) {
     var appPort = browser.runtime.connectNative("tvbro");
@@ -98,15 +98,39 @@ function onSuggestionClicked(index) {
 
 function loadRecommendations() {
     return [
-        {"title": "Wikipedia - the free encyclopedia", "url":"https://www.wikipedia.org", "favicon": "https://ru.wikipedia.org/static/apple-touch/wikipedia.png"},
-        {"title": "Reddit - Dive into anything", "url":"https://www.reddit.com", "favicon": "https://www.redditstatic.com/desktop2x/img/favicon/apple-icon-120x120.png"},
-        {"title": "My Tuner", "url":"https://mytuner-radio.com/", "favicon": "https://static2.mytuner.mobi/static/icons/apple-touch-icon-120x120-precomposed.png"},
-        {"title": "Instagram", "url":"https://www.instagram.com"},
-        {"title": "IMDb", "url":"https://www.imdb.com/", "favicon": "https://m.media-amazon.com/images/G/01/imdb/images-ANDW73HA/favicon_iPhone_retina_180x180._CB1582158069_UX60_.png"},
-        {"title": "eBay", "url":"https://www.ebay.com/", "favicon": "https://www.ebay.com/apple-touch-icon.png"},
-        {"title": "Itch.io", "url":"https://itch.io/games/input-gamepad/platform-web", "favicon": "https://itch.io/static/images/itchio-square-144.png"},
-        {"title": "BBC News", "url":"https://www.bbc.com/news", "favicon": "https://www.bbc.com/apple-touch-icon-120x120-precomposed.png"}
-    ];
+  {
+    "title": "哔哩哔哩",
+    "url": "https://www.bilibili.com/"
+  },
+  {
+    "title": "腾讯视频",
+    "url": "https://v.qq.com/"
+  },
+  {
+    "title": "爱奇艺",
+    "url": "https://www.iqiyi.com/"
+  },
+  {
+    "title": "优酷",
+    "url": "https://www.youku.com/"
+  },
+  {
+    "title": "芒果TV",
+    "url": "https://www.mgtv.com/"
+  },
+  {
+    "title": "央视频",
+    "url": "https://www.yangshipin.cn/"
+  },
+  {
+    "title": "西瓜视频",
+    "url": "https://www.ixigua.com/"
+  },
+  {
+    "title": "抖音",
+    "url": "https://www.douyin.com/"
+  }
+];
 }
 
 function renderLinks(mode, linksArray) {
@@ -248,7 +272,7 @@ function hideVoiceSearchUI() {
 var searchEngine = localStorage.getItem('search-engine') ? localStorage.getItem('search-engine') : "google";
 var searchEngineUrl = localStorage.getItem('search-engine-url') ? localStorage.getItem('search-engine-url') : searchEngineUrlMap[searchEngine];
 
-//the page has no inline handlers: TV Bro also shows it as a page of its GeckoView extension,
+//the page has no inline handlers: TV Nexus also shows it as a page of its GeckoView extension,
 //where only scripts from files run
 for (var i = 0; i < 8; i++) {
     (function (index) {

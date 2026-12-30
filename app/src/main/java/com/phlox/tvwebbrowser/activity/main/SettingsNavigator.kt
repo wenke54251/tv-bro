@@ -405,14 +405,12 @@ class SettingsNavigator(
     )
 
     companion object {
-        const val URL_SOURCE = "https://github.com/truefedex/tv-bro"
+        const val URL_SOURCE = "https://github.com/wenke54251/tv-bro/tree/develop"
         /** The options of [Key.KIDS_SITES_MODE] */
         private const val SITES_FILTERED = 0
         private const val SITES_ALLOWED_ONLY = 1
-        const val URL_SUPPORT_AUTHOR = "https://donatello.to/truefedex"
-        const val URL_WHY_ICON = "https://tv-bro-3546c.web.app/msg001.html"
-        const val URL_LICENSE = "https://raw.githubusercontent.com/truefedex/tv-bro/refs/heads/master/LICENSE.md"
-        const val URL_PRIVACY_POLICY = "https://raw.githubusercontent.com/truefedex/tv-bro/refs/heads/master/PRIVACY.md"
+        const val URL_LICENSE = "https://github.com/wenke54251/tv-bro/blob/develop/LICENSE.md"
+        const val URL_PRIVACY_POLICY = "https://github.com/wenke54251/tv-bro/blob/develop/PRIVACY.md"
 
         /** The index of the custom search engine in the options of Search engine */
         val CUSTOM_SEARCH_ENGINE = Config.SearchEnginesURLs.size - 1
@@ -1497,8 +1495,6 @@ class SettingsNavigator(
         }
         sections += Section(string(R.string.settings_group_links), listOf(
             Row.Link(Key.LINK_SOURCE, string(R.string.settings_source_code), URL_SOURCE),
-            Row.Link(Key.LINK_SUPPORT, string(R.string.settings_support_author), URL_SUPPORT_AUTHOR),
-            Row.Link(Key.LINK_ICON, string(R.string.why_icon_changed), URL_WHY_ICON),
             Row.Link(Key.LINK_LICENSE, string(R.string.settings_license), URL_LICENSE),
             Row.Link(Key.LINK_PRIVACY, string(R.string.settings_privacy_policy), URL_PRIVACY_POLICY)
         ))

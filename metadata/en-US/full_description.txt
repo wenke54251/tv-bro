@@ -1,10 +1,1 @@
-Web browser optimised to use with TV remote.
-Features:
-- working with TV remote
-- tabs and bookmarks support
-- voice search support
-- switch user agent support
-- use Android builtin web rendering engine (WebKit/Blink based)
-- built-in download manager
-- browsing history
-- shortcuts
+TV Nexus is an independent TV browser based on BSD-licensed TV Bro code. Navigate with a remote, browse using tabs and bookmarks, play online videos, and send links or files over your local network. WebView and GeckoView are separate applications. No upstream cloud inbox or auto-updater.

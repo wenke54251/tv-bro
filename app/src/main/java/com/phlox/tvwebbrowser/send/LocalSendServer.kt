@@ -72,7 +72,7 @@ class LocalSendServer(
         const val PING = "/ping"
         const val KEY_HEADER = "X-TVBro-Key"
         /** The page of the site asks whether the TV is reachable */
-        val PING_ORIGINS = setOf("https://tvbro.phlox.dev", "https://tv-bro-3546c.web.app", "https://tv-bro-3546c.firebaseapp.com")
+        val PING_ORIGINS = emptySet<String>()
         private const val READ_TIMEOUT = 30_000
         private const val MAX_CONNECTIONS = 8
         /** A JSON body of a text, far above [SendRules.MAX_TEXT_LENGTH] */
@@ -194,7 +194,7 @@ class LocalSendServer(
                     }
                 }
                 if (request.method == "OPTIONS") respond(output, 204, null, headers)
-                else respond(output, 200, JSONObject().put("app", "tvbro"), headers)
+                else respond(output, 200, JSONObject().put("app", "tvnexus"), headers)
             }
             request.method == "GET" -> {
                 val asset = host.asset(if (path == "/") "/index.html" else path)

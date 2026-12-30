@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-  <string name="app_name">TV Bro: браузер для ТВ</string>
+  <string name="app_name">TV Nexus</string>
   <string name="add">Добавить</string>
   <string name="allow">Разрешить</string>
   <string name="bookmarks">Закладки</string>
@@ -41,7 +41,7 @@
   <string name="voice_search">Голосовой поиск</string>
   <string name="install">Установить</string>
   <string name="turn_on_unknown_sources">Пожалуйста, включите системную настройку «Неизвестные источники»</string>
-  <string name="turn_on_unknown_sources_for_app">Пожалуйста, разрешите TV Bro устанавливать приложения из «Неизвестных источников» в настройках системы</string>
+  <string name="turn_on_unknown_sources_for_app">Пожалуйста, разрешите TV Nexus устанавливать приложения из «Неизвестных источников» в настройках системы</string>
   <string name="voice_search_not_found">Приложение голосового поиска не найдено</string>
   <string name="msg_delete_history_all">Удалить всю историю?</string>
   <string name="downloads">Загрузки</string>
@@ -76,7 +76,7 @@
   <string name="direct_navigation_mode_title">Режим прямой навигации</string>
   <string name="direct_navigation_mode_message">Прямая навигация скрывает курсор на экране и передаёт нажатия с пульта или геймпада прямо на веб-страницу, чтобы сайты с поддержкой фокуса для ТВ или клавиатуры могли выделять ссылки и элементы управления.\n\nЧтобы выйти из этого режима: нажмите «Назад» на пульте телевизора или удерживайте кнопку B на геймпаде.\n\nЭтот режим лучше всего работает с движком WebView: WebView поддерживает перемещение фокуса по странице с помощью D-pad.</string>
   <string name="incognito_mode">Режим инкогнито</string>
-  <string name="incognito_mode_hint">Теперь вы можете просматривать сайты конфиденциально, и другие люди, использующие это устройство, не увидят ваших действий. TV Bro не будет сохранять историю посещений, файлы cookie, данные сайтов и информацию, введённую в формы.\n\nОднако загрузки и закладки будут сохранены. Ваши действия по-прежнему могут быть видны сайтам, которые вы посещаете, вашей организации или интернет-провайдеру.</string>
+  <string name="incognito_mode_hint">Теперь вы можете просматривать сайты конфиденциально, и другие люди, использующие это устройство, не увидят ваших действий. TV Nexus не будет сохранять историю посещений, файлы cookie, данные сайтов и информацию, введённую в формы.\n\nОднако загрузки и закладки будут сохранены. Ваши действия по-прежнему могут быть видны сайтам, которые вы посещаете, вашей организации или интернет-провайдеру.</string>
   <string name="don_t_show_again">Больше не показывать</string>
   <string name="why_icon_changed">Почему изменился значок?</string>
   <string name="no_bookmarks_yet">Закладок пока нет</string>
@@ -100,7 +100,7 @@
   </string-array>
   <string name="home_page">Домашняя страница</string>
   <string-array name="home_page_modes">
-    <item>Домашняя страница TV Bro</item>
+    <item>Домашняя страница TV Nexus</item>
     <item>Поисковая система</item>
     <item>Пользовательская</item>
     <item>Пустая</item>
@@ -375,23 +375,23 @@
   <string name="download_failed_named">Не удалось скачать: %s</string>
   <string name="videos_on_page">Видео на странице</string>
   <string name="no_videos_on_page">На этой странице не найдено видео. Видео, которые страница воспроизводит только сама (защищённые или переданные её собственным кодом), нельзя открыть в других приложениях.</string>
-  <string name="play_in_built_in_player">Воспроизвести в плеере TV Bro</string>
-  <string name="built_in_player">Плеер TV Bro</string>
+  <string name="play_in_built_in_player">Воспроизвести в плеере TV Nexus</string>
+  <string name="built_in_player">Плеер TV Nexus</string>
   <string name="player_menu_hint">Настройки видео</string>
   <string name="video_osd_cursor">Курсор</string>
   <string name="site_player">Плеер сайта</string>
-  <string name="site_player_plain">Плеер сайта без панели TV Bro</string>
-  <string name="player_opened">Видео открыто в плеере TV Bro: плавнее и в полном разрешении экрана</string>
+  <string name="site_player_plain">Плеер сайта без панели TV Nexus</string>
+  <string name="player_opened">Видео открыто в плеере TV Nexus: плавнее и в полном разрешении экрана</string>
   <string name="player_fallback">Видео продолжится в плеере сайта</string>
   <string name="player_for_site">Плеер для этого сайта</string>
   <string name="player_for_site_default">По умолчанию</string>
   <string name="player_for_site_site">Сайт</string>
   <string name="player_for_site_plain">Только сайт</string>
-  <string name="player_default_built_in">Сейчас: плеер TV Bro</string>
+  <string name="player_default_built_in">Сейчас: плеер TV Nexus</string>
   <string name="player_default_site">Сейчас: плеер сайта</string>
-  <string name="player_default_plain">Сейчас: плеер сайта без панели TV Bro</string>
+  <string name="player_default_plain">Сейчас: плеер сайта без панели TV Nexus</string>
   <string name="built_in_player_summary">Плавнее, в полном разрешении экрана</string>
-  <string name="site_player_summary">Управление видео с пульта, панель TV Bro</string>
+  <string name="site_player_summary">Управление видео с пульта, панель TV Nexus</string>
   <string name="site_player_plain_summary">Кнопки сайта, управление курсором</string>
   <string name="settings_video_player">Плеер для видео</string>
   <string name="settings_video_player_summary">Для видео на весь экран. Для сайта можно выбрать свой в настройках сайта</string>
@@ -409,16 +409,16 @@
   <string name="player_error_format">Формат этого видео не поддерживается</string>
   <string name="player_error_protected">Видео защищено от копирования</string>
   <string name="player_error_other">Ошибка воспроизведения: %s</string>
-  <string name="choose_video_caption">Выберите, что играет: продолжим с %s в плеере TV Bro</string>
+  <string name="choose_video_caption">Выберите, что играет: продолжим с %s в плеере TV Nexus</string>
   <string name="choose_video_same_length">Та же длина</string>
   <string name="choose_video_stay">Остаться в плеере сайта</string>
   <string name="player_error">Не удаётся воспроизвести это видео</string>
   <string name="player_back_to_page">Назад на страницу</string>
-  <string name="page_video_hint">Смотреть в плеере TV Bro</string>
+  <string name="page_video_hint">Смотреть в плеере TV Nexus</string>
   <string name="key_back">Назад</string>
   <string name="playing_on_page">Воспроизводится на странице</string>
   <string name="settings_match_frame_rate">Подстраивать частоту кадров под видео</string>
-  <string name="settings_match_frame_rate_summary">Плеер TV Bro переключает телевизор на частоту кадров видео, чтобы оно воспроизводилось плавно. При переключении экран на мгновение гаснет.</string>
+  <string name="settings_match_frame_rate_summary">Плеер TV Nexus переключает телевизор на частоту кадров видео, чтобы оно воспроизводилось плавно. При переключении экран на мгновение гаснет.</string>
   <string name="player_quality">Качество</string>
   <string name="player_audio">Аудио</string>
   <string name="player_subtitles">Субтитры</string>
@@ -476,7 +476,7 @@
   <string name="send_file_receiving">Получение %s</string>
   <string name="send_file_received">%s получен</string>
   <string name="send_file_not_saved">Не удалось сохранить %s</string>
-  <string name="send_page_title">Отправить в TV Bro</string>
+  <string name="send_page_title">Отправить в TV Nexus</string>
   <string name="send_page_open_title">Открыть на телевизоре</string>
   <string name="send_page_address_hint">Адрес или запрос</string>
   <string name="send_page_send">Отправить</string>
@@ -486,7 +486,7 @@
   <string name="send_page_files_hint">Они попадут в загрузки телевизора.</string>
   <string name="send_page_sending">Отправка %1$s… %2$s</string>
   <string name="send_page_saved">%1$s сохранён на телевизоре</string>
-  <string name="send_page_need_permission">Разрешите TV Bro на телевизоре сохранять файлы и отправьте снова</string>
+  <string name="send_page_need_permission">Разрешите TV Nexus на телевизоре сохранять файлы и отправьте снова</string>
   <string name="send_page_storage">Телевизор не может сохранить файл</string>
   <string name="send_page_cancelled">Файл отменён на телевизоре</string>
   <string name="send_page_failed">Что-то пошло не так</string>
@@ -510,7 +510,7 @@
   <string name="settings_summary_advanced">Веб-кеш, отладка движка, прокси</string>
   <string name="settings_summary_proxy_s">Прокси %s</string>
   <string name="settings_after_restart">После перезапуска</string>
-  <string name="settings_restart_message">Перезапустите TV Bro, чтобы применить изменения</string>
+  <string name="settings_restart_message">Перезапустите TV Nexus, чтобы применить изменения</string>
   <string name="settings_restart_now">Перезапустить</string>
   <string name="settings_turn_on">Включить</string>
   <string name="settings_on">Включено</string>
@@ -563,7 +563,7 @@
   <string name="settings_autoplay_summary">Видео и звуки запускаются без нажатия</string>
   <string name="settings_group_videos">Видео</string>
   <string name="settings_video_hint">Подсказка о видео на странице</string>
-  <string name="settings_video_hint_summary">Когда такое видео начинает воспроизводиться на странице, короткая подсказка сообщает, что его можно воспроизвести в плеере TV Bro</string>
+  <string name="settings_video_hint_summary">Когда такое видео начинает воспроизводиться на странице, короткая подсказка сообщает, что его можно воспроизвести в плеере TV Nexus</string>
   <string name="settings_group_ad_blocking">Блокировка рекламы</string>
   <string name="settings_block_ads">Блокировать рекламу</string>
   <string name="settings_block_ads_summary_tv">Блокировку можно выключить для каждого сайта на его панели</string>
@@ -708,15 +708,15 @@
   <string name="pin_repeat">Введите PIN ещё раз</string>
   <string name="pin_mismatch">PIN не совпал. Придумайте его заново.</string>
   <string name="pin_wait">Слишком много неверных попыток. Повторите через %s</string>
-  <string name="pin_forgot">Забыли PIN? Его убирает только очистка данных TV Bro в настройках устройства, вместе со всем, что хранит браузер.</string>
+  <string name="pin_forgot">Забыли PIN? Его убирает только очистка данных TV Nexus в настройках устройства, вместе со всем, что хранит браузер.</string>
   <string name="settings_kids_on">Включён, основной профиль под PIN</string>
   <string name="settings_kids_about">Что это</string>
-  <string name="settings_kids_about_summary">Профиль для детей со своими закладками, историей, вкладками и входами на сайты. То, что хранит основной профиль (сайты, на которых вы вошли, ваша история, настройки), закрыто PIN-кодом. В детском профиле нет настроек, режима инкогнито и других приложений, а загрузки есть, только пока они разрешены здесь.\n\nОн защищает только TV Bro, но не другие приложения и не настройки устройства. Забытый PIN-код убирается только очисткой данных TV Bro.</string>
-  <string name="settings_kids_enable_summary">TV Bro будет открываться в детском профиле; основной спросит PIN</string>
+  <string name="settings_kids_about_summary">Профиль для детей со своими закладками, историей, вкладками и входами на сайты. То, что хранит основной профиль (сайты, на которых вы вошли, ваша история, настройки), закрыто PIN-кодом. В детском профиле нет настроек, режима инкогнито и других приложений, а загрузки есть, только пока они разрешены здесь.\n\nОн защищает только TV Nexus, но не другие приложения и не настройки устройства. Забытый PIN-код убирается только очисткой данных TV Nexus.</string>
+  <string name="settings_kids_enable_summary">TV Nexus будет открываться в детском профиле; основной спросит PIN</string>
   <string name="settings_kids_open">Открыть детский профиль</string>
   <string name="settings_kids_open_summary">Возврат в основной профиль (в меню панели) спросит PIN</string>
   <string name="settings_kids_lock">Блокировать основной профиль</string>
-  <string name="settings_kids_lock_summary">Когда TV Bro возвращается в детский профиль после ухода с экрана</string>
+  <string name="settings_kids_lock_summary">Когда TV Nexus возвращается в детский профиль после ухода с экрана</string>
   <string name="settings_kids_lock_immediately">Сразу</string>
   <string name="settings_kids_lock_5">Через 5 минут</string>
   <string name="settings_kids_lock_30">Через 30 минут</string>
@@ -727,8 +727,8 @@
   <string name="settings_kids_disable">Выключить детский профиль</string>
   <string name="settings_kids_disable_summary">Блокировки не будет; его закладки, история и входы на сайты останутся на устройстве</string>
   <string name="settings_kids_disable_button">Выключить</string>
-  <string name="settings_kids_disable_confirm">Выключить детский профиль? TV Bro больше не будет спрашивать PIN.</string>
-  <string name="settings_kids_enabled">Детский профиль включён: TV Bro теперь открывается в нём</string>
+  <string name="settings_kids_disable_confirm">Выключить детский профиль? TV Nexus больше не будет спрашивать PIN.</string>
+  <string name="settings_kids_enabled">Детский профиль включён: TV Nexus теперь открывается в нём</string>
   <string name="settings_kids_pin_changed">PIN изменён</string>
   <string name="settings_channels_kids">Каналы выключены</string>
   <string name="settings_channels_kids_summary">Они показывали бы то, что хранит основной профиль, поэтому выключены, пока включён детский профиль</string>
@@ -745,7 +745,7 @@
     <string name="settings_kids_downloads">Загрузки</string>
     <string name="settings_kids_downloads_summary">Файлы с сайтов и приложения, которые из них устанавливаются. Детский профиль видит только свои загрузки, основной видит и их</string>
     <string name="settings_kids_ask_who">Спрашивать, кто смотрит</string>
-    <string name="settings_kids_ask_who_summary">Когда TV Bro открывается после блокировки основного профиля, выбрать профиль. Основной запросит PIN-код.</string>
+    <string name="settings_kids_ask_who_summary">Когда TV Nexus открывается после блокировки основного профиля, выбрать профиль. Основной запросит PIN-код.</string>
     <string name="settings_kids_name">Имя профиля</string>
     <string name="settings_kids_name_summary">Что видит ребёнок вместо «Детский профиль», например его имя</string>
     <string name="download_of_kids">Детский профиль</string>
@@ -769,7 +769,7 @@
         <item quantity="other">%s сайта</item>
     </plurals>
     <string name="settings_kids_site_lists_source">Откуда списки</string>
-    <string name="settings_kids_site_lists_source_summary">DNS-блоклисты HaGeZi (github.com/hagezi/dns-blocklists, GPL-3.0). TV Bro скачивает их из интернета и обновляет раз в месяц.</string>
+    <string name="settings_kids_site_lists_source_summary">DNS-блоклисты HaGeZi (github.com/hagezi/dns-blocklists, GPL-3.0). TV Nexus скачивает их из интернета и обновляет раз в месяц.</string>
     <string name="settings_kids_sites">Сайты</string>
     <string name="settings_kids_sites_filtered">Все, кроме отфильтрованных</string>
     <string name="settings_kids_sites_allowed">Только разрешённые</string>

@@ -12,7 +12,6 @@ import androidx.core.view.isVisible
 import com.phlox.tvwebbrowser.R
 import com.phlox.tvwebbrowser.databinding.ViewTvSendScreenBinding
 import com.phlox.tvwebbrowser.send.QrBitmap
-import com.phlox.tvwebbrowser.send.SendLinks
 import com.phlox.tvwebbrowser.send.SendSession
 import com.phlox.tvwebbrowser.utils.themeColor
 import kotlinx.coroutines.CoroutineScope
@@ -89,23 +88,18 @@ class TvSendScreenView @JvmOverloads constructor(
     }
 
     private fun render(state: SendSession.State?) {
-        val inbox = state?.inbox
-        if (inbox != shownInbox) {
-            shownInbox = inbox
-            vb.ivQr.setImageBitmap(inbox?.let { QrBitmap.of(SendLinks.pageUrl(it)) })
-            //the bitmap is drawn at the pixels of its modules: no blur
+        val pages = state?.localPages.orEmpty()
+        val page = pages.firstOrNull()
+        if (page != shownInbox) {
+            shownInbox = page
+            vb.ivQr.setImageBitmap(page?.let { QrBitmap.of(it) })
             (vb.ivQr.drawable as? BitmapDrawable)?.isFilterBitmap = false
         }
-        vb.pbQr.isVisible = inbox == null
-        vb.tvAddress.text = state?.code?.let(SendLinks::codeAddress) ?: context.getString(R.string.send_code_waiting)
-        vb.tvCloud.text = context.getString(when (state?.cloud) {
-            SendSession.CloudState.LISTENING -> R.string.send_cloud_listening
-            SendSession.CloudState.OFFLINE -> R.string.send_cloud_offline
-            else -> R.string.send_cloud_connecting
-        })
-        val pages = state?.localPages.orEmpty()
+        vb.pbQr.isVisible = state == null
+        vb.tvAddress.text = page.orEmpty()
+        vb.tvCloud.isVisible = false
         vb.tvLocal.text = if (pages.isEmpty()) context.getString(R.string.send_no_local_network)
-        else context.getString(R.string.send_local_network, pages.joinToString(", "))
+        else context.getString(R.string.send_local_network, pages.joinToString(", ") { it.substringBefore("#") })
     }
 
     private fun renderReceived(received: List<String>) {

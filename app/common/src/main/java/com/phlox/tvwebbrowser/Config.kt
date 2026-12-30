@@ -139,7 +139,7 @@ class Config(val prefs: SharedPreferences, private val credentialsPrefs: SharedP
             "https://www.startpage.com/osuggestions?q=[query]",
             //client=opensearch is the format of the answer, not the partner ID
             "https://api.qwant.com/api/suggest/?q=[query]&client=opensearch&lang=$SUGGEST_LANG", "")
-        const val HOME_PAGE_URL = "https://tvbro.phlox.dev/appcontent/home/"
+        const val HOME_PAGE_URL = "https://tvnexus.invalid/appcontent/home/"
 
         /** The host of the address of a search engine (with "[query]") in lower case, null when it has none */
         fun searchEngineHost(url: String): String? = try {

@@ -35,10 +35,14 @@ class AutoUpdateModel: ActiveModel() {
     }
 
     fun checkUpdate(force: Boolean, onDoneCallback: () -> Unit) = modelScope.launch(Dispatchers.Main) {
+        if (!BuildConfig.BUILT_IN_AUTO_UPDATE) {
+            onDoneCallback()
+            return@launch
+        }
         if (updateChecker.versionCheckResult == null || force) {
             launch(Dispatchers.IO) {
                 try {
-                    updateChecker.check("https://raw.githubusercontent.com/truefedex/tv-bro/master/latest_version.json",
+                    updateChecker.check("https://tvnexus.invalid/updates/latest_version.json",
                         arrayOf(config.updateChannel))
                 } catch (e: Exception) {
                     e.printStackTrace()

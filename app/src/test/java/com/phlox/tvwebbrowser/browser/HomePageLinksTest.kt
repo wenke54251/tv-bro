@@ -56,6 +56,7 @@ class HomePageLinksTest {
     fun firstStartSuggestsBookmarks() = runBlocking {
         links.load()
         assertEquals(8, links.links.value.size)
+        assertEquals("https://www.bilibili.com/", links.links.value.first().url)
         assertTrue(config.initialBookmarksSuggestionsLoaded)
         assertEquals(8, db.favoritesDao().getHomePageBookmarks().size)
         assertEquals((0 until 8).toList(), links.links.value.map { it.order })

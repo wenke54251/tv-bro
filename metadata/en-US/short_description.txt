@@ -1,1 +1,1 @@
-Simple web browser optimized to use with TV remote
+TV browser with remote navigation and LAN sharing.
