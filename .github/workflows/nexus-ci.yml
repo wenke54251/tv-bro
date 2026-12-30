@@ -20,10 +20,15 @@ jobs:
         with:
           java-version: '21'
           distribution: temurin
+      - name: Home page regression tests
+        run: |
+          node --check app/src/main/assets/pages/home/index.js
+          node --test tests/home-core.test.cjs
       - name: Build and test
         run: ./gradlew --no-daemon assembleGeneric${{ matrix.engine }}Debug testGeneric${{ matrix.engine }}DebugUnitTest
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
-          name: tv-nexus-${{ matrix.engine }}-debug
+          name: tv-nexus-0.2.0-${{ matrix.engine }}-debug
           path: app/build/outputs/apk/**/debug/*.apk
+          compression-level: 0
           if-no-files-found: error

@@ -262,12 +262,13 @@ class PlayerScreenView @JvmOverloads constructor(
         keys.upHint = if (pageMedia) context.getString(R.string.site_player) else null
         vb.btnBack.setText(if (pageMedia) R.string.player_watch_on_site else R.string.player_back_to_page)
         captionHeight = null
+        captionFrameRate = null
         vb.vOsd.setInfo(this.title, caption(video, null, this.site))
     }
 
     /** "TV Bro player · 1080p · HLS · site" */
-    private fun caption(video: PageVideo, height: Int?, site: String?) =
-        PageVideoRowText.playerCaption(context.getString(R.string.built_in_player), video, height, site)
+    private fun caption(video: PageVideo, height: Int?, site: String?, frameRate: Float? = null) =
+        PageVideoRowText.playerCaption(context.getString(R.string.built_in_player), video, height, site, frameRate)
 
     /** The player never takes the focus while it plays: the page keeps it (the panel and the error take it) */
     private fun bindPlayer() {
@@ -377,8 +378,9 @@ class PlayerScreenView @JvmOverloads constructor(
 
     fun onResume() = frameRates.resume()
 
-    /** The height of the video track the caption tells */
+    /** Track metadata shown in the player caption. */
     private var captionHeight: Int? = null
+    private var captionFrameRate: Float? = null
 
     private fun render(state: NativePlayer.State?) {
         if (state == null) return
@@ -391,9 +393,10 @@ class PlayerScreenView @JvmOverloads constructor(
             showPageUnder(false)
             callback.onFirstFrame()
         }
-        if (state.videoHeight != captionHeight) {
+        if (state.videoHeight != captionHeight || state.frameRate != captionFrameRate) {
             captionHeight = state.videoHeight
-            vb.vOsd.setInfo(title, caption(state.video, state.videoHeight, site))
+            captionFrameRate = state.frameRate
+            vb.vOsd.setInfo(title, caption(state.video, state.videoHeight, site, state.frameRate))
         }
         if (matchFrameRate) frameRates.request(state.frameRate)
         keys.setMedia(if (state.error == null) state.media else null)
@@ -529,7 +532,7 @@ class PlayerScreenView @JvmOverloads constructor(
                 callback.download(state.video)
             }
         }
-        return PlayerPanelView.Page(context.getString(R.string.player_menu_hint), caption(state.video, state.videoHeight, null),
+        return PlayerPanelView.Page(context.getString(R.string.player_menu_hint), caption(state.video, state.videoHeight, null, state.frameRate),
             rows, context.getString(R.string.player_panel_close), focus.coerceIn(0, rows.lastIndex))
     }
 

@@ -2,7 +2,7 @@
 
 ## TV Nexus fork overrides (develop)
 
-TV Nexus V0.1 uses independent application IDs and version 0.1.0. The internal Kotlin/Java namespace and engine APIs remain upstream-compatible intentionally. The upstream update, Qwant partner ID, cloud inbox, cloud links and release-publishing workflow are disabled; use LAN-only QR sending and the develop `nexus-ci.yml` workflow. The home page is packaged locally under the reserved `tvnexus.invalid` origin. Original branding and the upstream BSD license are retained separately. The remaining upstream architecture notes describe the baseline and do not override these fork decisions.
+TV Nexus V0.2 uses independent application IDs and version 0.2.0. The shared local home page uses home-core.js for HTTP(S) address resolution, local card marks and directional focus, with tests in tests/home-core.test.cjs. Keep the native TVBro bridge callbacks, editable bookmark store and GeckoView extension copy intact; do not add network fetches to the built-in home page. The internal Kotlin/Java namespace and engine APIs remain upstream-compatible intentionally. The upstream update, Qwant partner ID, cloud inbox, cloud links and release-publishing workflow are disabled; use LAN-only QR sending and the develop `nexus-ci.yml` workflow. The home page is packaged locally under the reserved `tvnexus.invalid` origin. Original branding and the upstream BSD license are retained separately. The remaining upstream architecture notes describe the baseline and do not override these fork decisions.
 
 Guidance for AI coding agents working in this repository.
 

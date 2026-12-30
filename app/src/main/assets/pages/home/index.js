@@ -1,23 +1,27 @@
+/* TV Nexus local start page: shared WebView and GeckoView bridge. */
 var searchEngineUrlMap = {
-        "google": "https://www.google.com/search?q=[query]",
-        "bing": "https://www.bing.com/search?q=[query]",
-        "yahoo": "https://search.yahoo.com/search?p=[query]",
-        "ddg": "https://duckduckgo.com/?q=[query]",
-        "yandex": "https://yandex.com/search/?text=[query]",
-        "startpage": "https://www.startpage.com/sp/search?query=[query]",
-        //the app sends the address it searches with (with the partner ID of Qwant) when the engine is chosen
-        "qwant": "https://www.qwant.com/?q=[query]&t=web",
-        "custom": ""
-    };
+    google: "https://www.google.com/search?q=[query]",
+    bing: "https://www.bing.com/search?q=[query]",
+    yahoo: "https://search.yahoo.com/search?p=[query]",
+    ddg: "https://duckduckgo.com/?q=[query]",
+    yandex: "https://yandex.com/search/?text=[query]",
+    startpage: "https://www.startpage.com/sp/search?query=[query]",
+    qwant: "https://www.qwant.com/?q=[query]&t=web",
+    custom: ""
+};
+var homePageLinksMode = "RECOMMENDATIONS";
 var recommendationsToDisplay = [];
+var editing = false, currentSearchEngine = "google", currentSearchTemplate = searchEngineUrlMap.google;
+var defaultHint = "可直接输入 Emby、NAS 的 HTTP(S) 地址";
+var searchInput = document.getElementById("search-input");
+var engineButton = document.getElementById("engine-button");
+var engineMenu = document.getElementById("search-engines-list");
+var editButton = document.getElementById("edit-links");
+var suggestions = document.getElementById("suggestions");
 
-//GeckoView shows this page as a page of TV Nexus's extension, which talks to the app through the extension
-//messaging (WebView adds TVBro to the page itself)
 if (!window.TVBro && typeof browser !== "undefined" && browser.runtime && browser.runtime.connectNative) {
     var appPort = browser.runtime.connectNative("tvbro");
-    var postToApp = function (action, data) {
-        appPort.postMessage({ action: action, data: data });
-    };
+    var postToApp = function (action, data) { appPort.postMessage({ action: action, data: data }); };
     window.TVBro = {
         startVoiceSearch: function () { postToApp("startVoiceSearch"); },
         setSearchEngine: function (engine, customSearchEngineURL) {
@@ -26,303 +30,187 @@ if (!window.TVBro && typeof browser !== "undefined" && browser.runtime && browse
         onEditBookmark: function (index) { postToApp("onEditBookmark", index); },
         onHomePageLoaded: function (searchBarX, searchBarY) {
             postToApp("onHomePageLoaded", { searchBarX: searchBarX, searchBarY: searchBarY });
-        },
-        requestFavicon: function (url) { postToApp("requestFavicon", url); }
+        }
     };
     appPort.onMessage.addListener(function (message) {
         switch (message.action) {
-            case "renderLinks":
-                //an empty array may come as null
-                renderLinks(message.data.mode, message.data.links || []);
-                break;
-            case "applySearchEngine":
-                applySearchEngine(message.data.engine, message.data.url);
-                break;
-            case "hideVoiceSearchUI":
-                hideVoiceSearchUI();
-                break;
-            case "favicon":
-                onFaviconLoaded(message.data.url, message.data.data);
-                break;
+            case "renderLinks": renderLinks(message.data.mode, message.data.links || []); break;
+            case "applySearchEngine": applySearchEngine(message.data.engine, message.data.url); break;
+            case "hideVoiceSearchUI": hideVoiceSearchUI(); break;
         }
     });
 }
-var homePageLinksMode = "RECOMMENDATIONS";
 
-function onIcoLoadError(element) {
-    //icons of links may go away from the sites: the app looks for the current icon of the site, once
-    var pageUrl = element.dataset.pageUrl;
-    element.dataset.pageUrl = "";
-    if (pageUrl && window.hasOwnProperty( "TVBro" )) {
-        if (TVBro.requestFavicon) {
-            //GeckoView: the app sends the icon to onFaviconLoaded
-            element.dataset.faviconRequest = pageUrl;
-            TVBro.requestFavicon(pageUrl);
-        } else {
-            //WebView
-            try {
-                element.src = "favicon://" + new URL(pageUrl).host;
-                return;
-            } catch (e) {
-                console.log("Invalid URL: " + pageUrl);
-            }
-        }
-    }
-    setIcon(element, "ic_not_available.svg", "no-icon");
+function status(text) { document.getElementById("home-status").textContent = text || defaultHint; }
+function editable() { return homePageLinksMode === "BOOKMARKS" && !!window.TVBro; }
+function linkAt(index) {
+    if (editable()) return recommendationsToDisplay.find(function (link) { return Number(link.order) === index; });
+    return recommendationsToDisplay[index];
 }
-
-/** The icon of a tile and its kind: "" for the icon of a link, "no-icon" for the picture of none, "add" for an
- * empty place of a bookmark (the page styles them for its theme) */
-function setIcon(element, src, kind) {
-    element.src = src;
-    element.classList.toggle("no-icon", kind === "no-icon");
-    element.classList.toggle("add", kind === "add");
+function setEditing(value) {
+    editing = editable() && value;
+    editButton.setAttribute("aria-pressed", String(editing));
+    editButton.textContent = editing ? "完成编辑" : "编辑入口";
+    suggestions.classList.toggle("editing", editing);
+    status(editing ? "选择卡片即可编辑或添加入口" : defaultHint);
 }
-
-function onSuggestionClicked(index) {
-    var bookmark = null;
-    if (homePageLinksMode === "BOOKMARKS" && window.hasOwnProperty( "TVBro" )) {
-        bookmark = recommendationsToDisplay.find(function (b) { return b.order === index; });
-    } else {
-        if (index >= recommendationsToDisplay.length) return;
-        bookmark = recommendationsToDisplay[index];
-    }
-    if (!bookmark) {
-        //an empty place of a bookmark: a click adds one there
-        if (homePageLinksMode === "BOOKMARKS" && window.hasOwnProperty( "TVBro" )) TVBro.onEditBookmark(index);
+function openLink(index) {
+    var link = linkAt(index);
+    if (editable() && (editing || !link)) {
+        window.TVBro.onEditBookmark(index);
         return;
     }
-    var url = bookmark.dest_url ? bookmark.dest_url : bookmark.url;
-    window.location.href = url;
+    if (!link) return;
+    var result = NexusHome.resolveInput(link.dest_url || link.url, "");
+    if (result.kind === "url") window.location.href = result.url;
+    else status("此入口不是有效的 HTTP(S) 网址，请编辑入口。");
 }
-
 function loadRecommendations() {
     return [
-  {
-    "title": "哔哩哔哩",
-    "url": "https://www.bilibili.com/"
-  },
-  {
-    "title": "腾讯视频",
-    "url": "https://v.qq.com/"
-  },
-  {
-    "title": "爱奇艺",
-    "url": "https://www.iqiyi.com/"
-  },
-  {
-    "title": "优酷",
-    "url": "https://www.youku.com/"
-  },
-  {
-    "title": "芒果TV",
-    "url": "https://www.mgtv.com/"
-  },
-  {
-    "title": "央视频",
-    "url": "https://www.yangshipin.cn/"
-  },
-  {
-    "title": "西瓜视频",
-    "url": "https://www.ixigua.com/"
-  },
-  {
-    "title": "抖音",
-    "url": "https://www.douyin.com/"
-  }
-];
+        { title: "哔哩哔哩", url: "https://www.bilibili.com/" },
+        { title: "腾讯视频", url: "https://v.qq.com/" },
+        { title: "爱奇艺", url: "https://www.iqiyi.com/" },
+        { title: "优酷", url: "https://www.youku.com/" },
+        { title: "芒果TV", url: "https://www.mgtv.com/" },
+        { title: "央视频", url: "https://www.yangshipin.cn/" },
+        { title: "西瓜视频", url: "https://www.ixigua.com/" },
+        { title: "抖音", url: "https://www.douyin.com/" }
+    ];
 }
-
 function renderLinks(mode, linksArray) {
-    //both parameters are optional
-    console.log("Rendering links: mode=" + mode + ", linksArray=" + JSON.stringify(linksArray));
-    homePageLinksMode = mode ? mode : "RECOMMENDATIONS";
-    recommendationsToDisplay = linksArray ? linksArray : loadRecommendations();
-
-    recommendationsToDisplay.map(function(c, i, arr) {
-        if (!c.favicon) {
-            var urlStr = c.url;
-            try {
-                var url = new URL(urlStr);
-                if (window.hasOwnProperty( "TVBro" ) && !TVBro.requestFavicon) {
-                    //WebView serves the icon the app has for the site
-                    c.favicon = "favicon://" + url.host;
-                } else {
-                    //GeckoView asks the app (onIcoLoadError) when the site has no such icon
-                    c.favicon = url.origin + "/favicon.ico";
-                }
-            } catch (e) {
-                console.log("Invalid URL: " + urlStr);
-            }
-        }
-        return c;
-    })
-    
-    console.log("Rendering links: recommendationsToDisplay=" + JSON.stringify(recommendationsToDisplay));
-    
+    homePageLinksMode = mode || "RECOMMENDATIONS";
+    recommendationsToDisplay = Array.isArray(linksArray) ? linksArray.filter(Boolean) : (window.TVBro ? [] : loadRecommendations());
+    var labels = { BOOKMARKS: "常用入口", RECOMMENDATIONS: "常用入口", RECENT: "最近访问", RECENTLY_VISITED: "最近访问", LATEST_HISTORY: "最近访问",
+        MOST_VISITED: "常访问", MOST_FREQUENT: "常访问" };
+    document.getElementById("links-heading").textContent = labels[homePageLinksMode] || "浏览入口";
+    editButton.hidden = !editable();
+    if (!editable()) setEditing(false);
     for (var i = 0; i < 8; i++) {
-        var suggElement = document.getElementById("sugg" + i);
-        if (suggElement) {
-            var link;
-            if (homePageLinksMode == "BOOKMARKS" && window.hasOwnProperty( "TVBro" )) {
-                link = recommendationsToDisplay.find(function(c) { return c.order == i; });
-            } else {
-                link = recommendationsToDisplay[i];
-            }
-
-            //console.log("Rendering link: " + link);
-
-            var titleElement = suggElement.getElementsByClassName("sugg-title")[0];
-            var descriptionElement = suggElement.getElementsByClassName("sugg-desk")[0];
-            var icon = suggElement.getElementsByClassName("sugg-ico")[0];
-            //an answer to an earlier request would be for another link
-            icon.dataset.faviconRequest = "";
-            if (link) {
-                //the icon of the app is the last resort, not tried again
-                icon.dataset.pageUrl = link.favicon && link.favicon.indexOf("favicon://") === 0 ? "" : link.url;
-                setIcon(icon, link.favicon, "");
-                //titles come from the pages: text, not markup
-                titleElement.textContent = link.title;
-                descriptionElement.textContent = link.description ? link.description : link.url;
-            } else {
-                icon.dataset.pageUrl = "";
-                if (homePageLinksMode == "BOOKMARKS" && window.hasOwnProperty( "TVBro" )) {
-                    setIcon(icon, "ic_add.svg", "add");
-                } else {
-                    setIcon(icon, "ic_not_available.svg", "no-icon");
-                }
-                titleElement.textContent = "\u00a0";
-                descriptionElement.textContent = "\u00a0";
-            }
-
-            titleElement.classList.toggle("empty", !link);
-            descriptionElement.classList.toggle("empty", !link);
-
-            if (homePageLinksMode == "BOOKMARKS" && window.hasOwnProperty( "TVBro" )) {
-                var moreElement = suggElement.getElementsByClassName("more")[0]; 
-                moreElement.style.display = "block";
-                moreElement.onclick = function(e) {
-                    var index = parseInt(e.target.parentElement.id.substring(4));
-                    TVBro.onEditBookmark(index);
-                    e.stopPropagation();
-                };
-            }
-        }
+        var link = linkAt(i), tile = document.getElementById("sugg" + i);
+        var info = link ? NexusHome.tileInfo(link) : { title: editable() ? "添加入口" : "暂无记录",
+            subtitle: editable() ? "保存网址" : "", mark: editable() ? "+" : "·", accent: "neutral" };
+        tile.disabled = !link && !editable();
+        tile.classList.toggle("empty", !link);
+        tile.querySelector(".mark").dataset.accent = link ? info.accent : (editable() ? "add" : "neutral");
+        tile.querySelector(".mark").textContent = info.mark;
+        tile.querySelector(".sugg-title").textContent = info.title;
+        tile.querySelector(".sugg-desk").textContent = info.subtitle;
+        tile.querySelector(".tile-cta").textContent = link ? "编辑" : "添加";
+        tile.setAttribute("aria-label", info.title + (info.subtitle ? "，" + info.subtitle : ""));
     }
 }
-
-function onSearchEngineDropDownClick() {
-    document.getElementById("search-engines-list").classList.toggle("active");
+function storageGet(key) { try { return localStorage.getItem(key); } catch (ignored) { return null; } }
+function storageSet(key, value) { try { localStorage.setItem(key, value); } catch (ignored) {} }
+function closeEngineMenu(restoreFocus) {
+    engineMenu.hidden = true;
+    engineButton.setAttribute("aria-expanded", "false");
+    if (restoreFocus) engineButton.focus();
 }
-
-function promptCustomSearchEngineUrl() {
-    var engine = localStorage.getItem("search-engine");
-    var searchEngineUrl = localStorage.getItem("search-engine-url");
-    searchEngineUrl = searchEngineUrl ? searchEngineUrl : searchEngineUrlMap[engine];
-
-    return prompt("Enter search engine URL (with [query] as placeholder)", searchEngineUrl);
-}
-
 function applySearchEngine(engine, searchEngineUrl, notifyTVBro) {
-    document.getElementById("search-engines-list").classList.remove("active");
-
-    searchEngineUrl = searchEngineUrl ? searchEngineUrl : searchEngineUrlMap[engine];
-
-    localStorage.setItem("search-engine", engine);
-    localStorage.setItem("search-engine-url", searchEngineUrl);
-
-    var iconUrl = "";
-    if (engine == "custom") {
-        var urlOrigin = new URL(searchEngineUrl.replace("[query]", "")).origin;
-        iconUrl = "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=120&url=" + urlOrigin;
-    } else {
-        iconUrl = "favicons/" + engine + ".png";
+    if (!Object.prototype.hasOwnProperty.call(searchEngineUrlMap, engine)) engine = "custom";
+    var template = searchEngineUrl || searchEngineUrlMap[engine];
+    var valid = NexusHome.resolveInput("测试 查询", template).kind === "search";
+    if (!valid && notifyTVBro) {
+        closeEngineMenu(true);
+        status("搜索地址无效：请使用 HTTP(S)，并包含 [query]。");
+        return;
     }
-    document.getElementsByClassName("default_option")[0].style.backgroundImage = "url('" + iconUrl + "')";    
-
-    if (window.hasOwnProperty( "TVBro" ) && notifyTVBro) {
-        TVBro.setSearchEngine(engine, searchEngineUrl ? searchEngineUrl : searchEngineUrlMap[engine]);
+    currentSearchEngine = engine;
+    currentSearchTemplate = valid ? template : "";
+    storageSet("search-engine", engine);
+    storageSet("search-engine-url", currentSearchTemplate);
+    document.getElementById("engine-icon").src = "favicons/" + engine + ".png";
+    var items = engineMenu.querySelectorAll(".engine-option");
+    for (var i = 0; i < items.length; i++) {
+        var selected = items[i].dataset.engine === engine;
+        items[i].setAttribute("aria-checked", String(selected));
+        if (selected) engineButton.setAttribute("aria-label", "搜索引擎：" + items[i].textContent.trim());
     }
+    closeEngineMenu(!!notifyTVBro);
+    status(valid ? defaultHint : "搜索引擎地址无效，可选择其他引擎或直接输入网址。");
+    if (window.TVBro && notifyTVBro) window.TVBro.setSearchEngine(engine, template);
 }
-
-function performSearch(text) {
-    var searchEngineUrl = localStorage.getItem('search-engine-url') ? localStorage.getItem('search-engine-url') : searchEngineUrlMap['google'];
-    var url = searchEngineUrl.replace("[query]", encodeURIComponent(text));
-    window.open(url, "_self");
+function performSearch(value) {
+    var result = NexusHome.resolveInput(value, currentSearchTemplate);
+    if (result.kind === "url" || result.kind === "search") window.open(result.url, "_self");
+    else status(result.kind === "empty" ? "请输入网址或搜索关键词。" : "网址或搜索设置无效，请检查后重试。");
 }
+function onFaviconLoaded() { /* All home card marks are local; ignore any late callback. */ }
+function hideVoiceSearchUI() { document.getElementById("voice-search").hidden = true; }
 
-//callback called from TVBro/GeckoView
-function onFaviconLoaded(url, data) {
-    var icons = document.getElementsByClassName("sugg-ico");
-    for (var i = 0; i < icons.length; i++) {
-        if (icons[i].dataset.faviconRequest === url) {
-            icons[i].dataset.faviconRequest = "";
-            setIcon(icons[i], data, "");
-        }
-    }
-}
-
-function hideVoiceSearchUI() {
-    document.getElementsByClassName("mic")[0].style.display = "none";
-    document.getElementsByClassName("lenz")[0].style.display = "block";
-}
-
-//initialization
-
-var searchEngine = localStorage.getItem('search-engine') ? localStorage.getItem('search-engine') : "google";
-var searchEngineUrl = localStorage.getItem('search-engine-url') ? localStorage.getItem('search-engine-url') : searchEngineUrlMap[searchEngine];
-
-//the page has no inline handlers: TV Nexus also shows it as a page of its GeckoView extension,
-//where only scripts from files run
 for (var i = 0; i < 8; i++) {
     (function (index) {
-        var suggElement = document.getElementById("sugg" + index);
-        suggElement.parentElement.addEventListener("click", function () { onSuggestionClicked(index); });
-        suggElement.getElementsByClassName("sugg-ico")[0].addEventListener("error", function (e) {
-            onIcoLoadError(e.target);
-        });
+        document.getElementById("sugg" + index).addEventListener("click", function () { openLink(index); });
     })(i);
 }
-document.getElementsByClassName("default_option")[0].addEventListener("click", onSearchEngineDropDownClick);
-var engineItems = document.querySelectorAll("#search-engines-list li");
-for (var j = 0; j < engineItems.length; j++) {
-    engineItems[j].addEventListener("click", function (e) {
-        var engine = e.currentTarget.getAttribute("data-engine");
-        applySearchEngine(engine, engine == "custom" ? promptCustomSearchEngineUrl() : null, true);
-    });
-}
-
-document.getElementById("search-input").addEventListener("keydown", function(e) {
-    if (e.keyCode == 13) {
-        performSearch(document.getElementById("search-input").value);
+editButton.addEventListener("click", function () { setEditing(!editing); });
+engineButton.addEventListener("click", function () {
+    if (!engineMenu.hidden) { closeEngineMenu(true); return; }
+    engineMenu.hidden = false;
+    engineButton.setAttribute("aria-expanded", "true");
+    (engineMenu.querySelector('[aria-checked="true"]') || engineMenu.querySelector(".engine-option")).focus();
+});
+engineMenu.addEventListener("click", function (event) {
+    var item = event.target.closest(".engine-option");
+    if (!item) return;
+    var engine = item.dataset.engine, template = null;
+    if (engine === "custom") {
+        template = window.prompt("搜索引擎网址（用 [query] 表示关键词）",
+            currentSearchEngine === "custom" ? currentSearchTemplate : "https://www.google.com/search?q=[query]");
+        if (template === null) { closeEngineMenu(true); return; }
     }
+    applySearchEngine(engine, template, true);
+});
+document.addEventListener("click", function (event) {
+    if (!engineMenu.hidden && !engineMenu.contains(event.target) && !engineButton.contains(event.target)) closeEngineMenu(false);
+});
+document.getElementById("search-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    performSearch(searchInput.value);
+});
+document.getElementById("voice-search").addEventListener("click", function () {
+    if (window.TVBro) window.TVBro.startVoiceSearch();
 });
 
-document.getElementsByClassName("search_action_container")[0].onclick = function() {
-    if (document.getElementsByClassName("mic")[0].style.display == "none") {
-        performSearch(document.getElementById("search-input").value);
-    } else {
-        if (window.hasOwnProperty( "TVBro" )) {
-            TVBro.startVoiceSearch();
+document.addEventListener("keydown", function (event) {
+    var direction = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" }[event.key];
+    if (!engineMenu.hidden) {
+        if (event.key === "Escape" || event.key === "Tab") {
+            closeEngineMenu(event.key === "Escape");
+            if (event.key === "Escape") event.preventDefault();
+        } else if (direction) {
+            var options = Array.from(engineMenu.querySelectorAll(".engine-option"));
+            var at = options.indexOf(document.activeElement);
+            var step = direction === "up" || direction === "left" ? -1 : 1;
+            options[(at + step + options.length) % options.length].focus();
+            event.preventDefault();
         }
+        return;
     }
-};
+    if (event.key === "Escape" && editing) { setEditing(false); editButton.focus(); event.preventDefault(); return; }
+    if (!direction || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (document.activeElement === searchInput && (direction === "left" || direction === "right")) return;
+    var controls = Array.from(document.querySelectorAll("[data-nav]")).filter(function (el) {
+        return !el.disabled && !el.hidden && el.getClientRects().length > 0;
+    });
+    var current = controls.indexOf(document.activeElement);
+    var rects = controls.map(function (el) {
+        var r = el.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2, width: r.width, height: r.height };
+    });
+    var next = current < 0 && direction === "down" ? controls.indexOf(document.getElementById("sugg0")) :
+        NexusHome.directionalIndex(rects, current, direction);
+    if (next >= 0) { controls[next].focus(); event.preventDefault(); }
+});
 
-//there are three modes this page can run in:
-//1. Running inside ordinary web page - TVBro variable is not installed - no bookmarks, no voice search
-//2. Running inside TVBro WebView - TVBro variable is installed
-//3. Running inside TVBro GeckoView - TVBro variable is installed
-
-if (window.hasOwnProperty( "TVBro" )) {
-    console.log("Running inside TVBro");
-    //the center of the search bar in device pixels of the page view: the browser may put its cursor there
-    var searchBar = document.getElementById("search-input").getBoundingClientRect();
-    var ratio = window.devicePixelRatio || 1;
-    TVBro.onHomePageLoaded(Math.round((searchBar.left + searchBar.width / 2) * ratio),
+var savedEngine = storageGet("search-engine") || "google";
+applySearchEngine(savedEngine, storageGet("search-engine-url"), false);
+if (window.TVBro) {
+    document.getElementById("voice-search").hidden = false;
+    var searchBar = searchInput.getBoundingClientRect(), ratio = window.devicePixelRatio || 1;
+    window.TVBro.onHomePageLoaded(Math.round((searchBar.left + searchBar.width / 2) * ratio),
         Math.round((searchBar.top + searchBar.height / 2) * ratio));
 } else {
     hideVoiceSearchUI();
-    applySearchEngine(searchEngine, searchEngineUrl, false);
     renderLinks();
 }
-

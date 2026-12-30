@@ -5,562 +5,251 @@
     <title>TV Nexus · 影音首页</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
+:root {
+    color-scheme: dark;
+    --bg: #0b1525;
+    --surface: #142237;
+    --surface-hover: #1b3048;
+    --line: #2b4057;
+    --text: #f2f6fc;
+    --muted: #a9bbcf;
+    --focus: #52e5cc;
+    --accent: #64dac7;
+    --on-accent: #071e22;
+    --shadow: rgba(3, 13, 26, .35);
+}
+@media (prefers-color-scheme: light) {
+    :root {
+        color-scheme: light;
+        --bg: #edf3f7;
+        --surface: #ffffff;
+        --surface-hover: #e6f2f5;
+        --line: #c7d7df;
+        --text: #15293b;
+        --muted: #50667a;
+        --focus: #006e65;
+        --accent: #04776e;
+        --on-accent: #ffffff;
+        --shadow: rgba(29, 61, 84, .12);
+    }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
 body {
-    color:#343a3c;
-    background-color:#E9F1F6;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.4 Roboto, "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-    body {
-        color:#f8f9fa;
-        background-color:#101E31;
-    }    
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:focus, input:focus, .sugg:focus {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
 }
-
-#suggestions {
-    width: 65vw;
-    margin: auto;
-    table-layout: fixed;
-    outline: none;
-    position: relative;
-    top: 18vh;
-    -webkit-border-horizontal-spacing: 1vw;
-    -webkit-border-vertical-spacing: 2vh !important;
-    border-spacing: 1vw;
-}
-
-td {
-    overflow: hidden;
-    white-space: nowrap;
-    word-wrap: break-word;
-    outline:none;
-}
-
+[hidden] { display: none !important; }
+.shell { width: 100%; max-width: 1440px; margin: 0 auto; padding: 24px 44px 28px; }
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+.brand { display: flex; align-items: center; min-width: 0; }
+.brand-icon { flex: none; width: 44px; height: 44px; margin-right: 12px; background: #101e31; border-radius: 10px; }
+.brand-name { font-weight: 750; font-size: 24px; line-height: 1.1; letter-spacing: -.035em; }
+.brand-caption { margin-top: 4px; color: var(--muted); font-size: 12px; }
+.header-label { color: var(--muted); font-size: 13px; font-weight: 600; }
+.wrapper { position: relative; margin-bottom: 14px; }
+.search_box { display: flex; gap: 8px; align-items: center; min-height: 58px; border: 1px solid var(--line);
+    border-radius: 14px; background: var(--surface); padding: 6px; }
+.dropdown { position: relative; flex: none; }
+.default_option { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 74px;
+    min-height: 44px; padding: 5px 12px; color: var(--text); background: transparent; border: 0; border-radius: 7px; }
+.default_option img, .engine-option img { width: 26px; height: 26px; object-fit: contain; color-scheme: light; }
+.chevron { width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); }
+.engine-menu { position: absolute; top: calc(100% + 12px); left: 0; z-index: 10; width: 230px; max-width: 76vw;
+    max-height: 55vh; overflow-y: auto; padding: 8px; background: var(--surface); border: 1px solid var(--line);
+    box-shadow: 0 10px 28px var(--shadow); border-radius: 12px; }
+.engine-option { display: flex; align-items: center; width: 100%; text-align: left; gap: 10px; min-height: 43px;
+    padding: 6px 10px; margin: 2px 0; border: 0; border-radius: 7px; background: transparent; }
+.engine-option:hover, .engine-option:focus, .engine-option[aria-checked="true"] { background: var(--surface-hover); }
+.search-input { background: transparent; border: 0; border-left: 1px solid var(--line); min-width: 0; flex: 1;
+    height: 44px; padding: 0 14px; font-size: 17px; border-radius: 3px; }
+.search-input::placeholder { color: var(--muted); opacity: 1; }
+.voice, .go, .edit { border-radius: 8px; min-height: 44px; border: 1px solid var(--line); font-weight: 650; background: transparent; }
+.voice { min-width: 48px; padding: 8px; display: flex; align-items: center; justify-content: center; }
+.voice svg { width: 22px; height: 22px; }
+.go { padding: 0 23px; flex: none; color: var(--on-accent); background: var(--accent); border-color: transparent; }
+.voice:hover, .edit:hover { background: var(--surface-hover); }
+.go:hover { filter: brightness(1.1); }
+.status { min-height: 21px; margin: 8px 2px 0; font-size: 13px; color: var(--muted); }
+.status.error { color: #e46666; font-weight: 600; }
+.section-head { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; }
+.section-head h1 { margin: 0; font-size: 22px; font-weight: 700; }
+.edit { padding: 0 13px; min-height: 34px; font-size: 13px; }
+.edit[aria-pressed="true"] { border-color: var(--focus); color: var(--focus); background: var(--surface-hover); }
+#suggestions { display: flex; flex-wrap: wrap; margin: -6px; }
+.tile-slot { width: 25%; padding: 6px; min-width: 0; }
 .sugg {
-    padding: 1vh 1vw;
-    white-space: nowrap;
-    word-wrap: break-word;
-    transition: .5s;
-    color: #4F4F4F;
-    background: #FFFFFF;
-    box-shadow: 0px 1px 12px rgb(134 192 255 / 16%);
-    border: 2px solid #FFFFFF;
-    border-radius: 0.5vw;
+    position: relative; display: flex; align-items: flex-start; flex-direction: column; justify-content: space-between;
+    width: 100%; min-height: 122px; height: 15vh; min-width: 0; padding: 14px;
+    border: 1px solid var(--line); border-radius: 13px; background: var(--surface); cursor: pointer;
 }
-@media (prefers-color-scheme: dark) {
-    .sugg {
-        color: #f8f9fa;
-        background: #1e2122;
-        box-shadow: 0px 1px 12px rgb(0 0 0 / 16%);
-        border: 2px solid #343a3c;
-    }
+.sugg:hover, .sugg:focus { background: var(--surface-hover); border-color: var(--focus); outline: 3px solid var(--focus); outline-offset: -1px; }
+.sugg:disabled { opacity: .42; cursor: default; border-style: dashed; }
+.sugg:disabled:hover { outline: none; border-color: var(--line); background: var(--surface); }
+.mark { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 42px; height: 42px;
+    border-radius: 10px; color: #fff; font-weight: 750; font-size: 22px; background: #526884; line-height: 1; }
+.mark[data-accent="pink"] { background: #b94779; }
+.mark[data-accent="blue"] { background: #3063ad; }
+.mark[data-accent="green"] { background: #257b56; }
+.mark[data-accent="cyan"] { background: #176f90; }
+.mark[data-accent="orange"] { background: #a85a21; }
+.mark[data-accent="red"] { background: #ae4650; }
+.mark[data-accent="violet"] { background: #6c5097; }
+.mark[data-accent="add"] { color: var(--focus); background: var(--surface-hover); border: 1px dashed var(--line); }
+.tile-copy { min-width: 0; width: 100%; margin-top: 7px; }
+.sugg-title, .sugg-desk { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sugg-title { font-weight: 650; font-size: 16px; line-height: 1.4; }
+.sugg-desk { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.tile-cta { display: none; position: absolute; right: 12px; top: 14px; color: var(--focus); font-size: 12px; font-weight: 650; }
+.editing .tile-cta { display: block; }
+@media (min-width: 1150px) and (min-height: 620px) {
+    .shell { padding: 32px 64px 32px; }
+    .header { margin-bottom: 28px; }
+    .brand-name { font-size: 28px; }
+    .brand-icon { width: 52px; height: 52px; }
+    .search_box { min-height: 68px; }
+    .search-input { font-size: 20px; height: 52px; }
+    .go, .voice, .default_option { min-height: 52px; }
+    .section-head { margin: 22px 0 16px; }
+    #suggestions { margin: -8px; }
+    .tile-slot { padding: 8px; }
+    .sugg { min-height: 151px; padding: 19px; }
+    .mark { width: 52px; height: 52px; font-size: 27px; }
+    .sugg-title { font-size: 20px; }
+    .sugg-desk { font-size: 14px; }
 }
-.sugg:hover {
-    transition:.5s;
-    background: #F3F6FA;
-    border: 2px solid #52E5CC;
-    border-radius: 12px;
+@media (max-width: 700px) {
+    .shell { padding: 18px 16px 24px; }
+    .header { margin-bottom: 16px; }
+    .brand-name { font-size: 21px; }
+    .header-label { display: none; }
+    .search_box { min-height: 50px; gap: 5px; padding: 5px; }
+    .default_option { min-width: 48px; padding: 4px 6px; gap: 4px; }
+    .default_option img { width: 23px; height: 23px; }
+    .search-input { padding: 0 8px; font-size: 15px; }
+    .go { padding: 0 11px; }
+    .voice { min-width: 40px; padding: 6px; }
+    .section-head h1 { font-size: 19px; }
+    .tile-slot { width: 50%; }
+    .sugg { min-height: 116px; height: auto; padding: 12px; }
+    .sugg-title { font-size: 15px; }
 }
-@media (prefers-color-scheme: dark) {
-    .sugg:hover {
-        background: #343a3c;
-        border: 2px solid #A5D0FF;
-        border-radius: 12px;
-    }
-}
-.sugg:hover > div:nth-child(2) {
-    color: #6666aa;
-}
-.sugg-ico {
-    width: 4vw;
-    float: left;
-    color-scheme: only light;
-}
-/* the picture of a link without an icon (light grey): darkened on a light page, dimmed on a dark one */
-.sugg-ico.no-icon {
-    filter: invert(1);
-}
-/* an empty place of a bookmark: a "+" in a circle */
-.sugg-ico.add {
-    border-radius: 50%;
-    background-color: #eceff1;
-}
-@media (prefers-color-scheme: dark) {
-    .sugg-ico.no-icon {
-        filter: none;
-        opacity: 0.35;
-    }
-    .sugg-ico.add {
-        background-color: #2b3234;
-    }
-}
-.sugg-title {
-    display: block;
-    max-width: 90%;
-    margin-left: 5vw;
-    font-family: 'Roboto';
-    font-style: normal;
-    font-weight: 600;
-    font-size: 1.3vw;
-    line-height: 2.5vw;
-    background-color: transparent;
-}
-.sugg-title.empty {
-    background-color: #fcfcfc;
-}
-@media (prefers-color-scheme: dark) {
-    .sugg-title.empty {
-        background-color: #1f2425;
-        border-radius: 12px;
-    }
-}
-.ellipsize, .sugg-title, .sugg-desk{
-    text-overflow: ellipsis;
-    overflow: hidden;
-}
-.sugg-desk {
-    display: block;
-    color: #BDBDBD;
-    margin-left: 5vw;
-    font-family: 'Roboto';
-    font-style: normal;
-    font-weight: 400;
-    font-size: 1vw;
-    line-height: 1.5vw;
-    background-color: transparent;
-}
-@media (prefers-color-scheme: dark) {
-    .sugg-desk {
-        color: #f8f9fa;
-    }
-}
-.sugg-desk.empty {
-    background-color: #fafafa;
-    border-radius: 12px;
-}
-@media (prefers-color-scheme: dark) {
-    .sugg-desk.empty {
-        background-color: #1f2425;
-    }
-}
-.more {
-    width: 1vw;
-    float: right;
-    margin-top: 1vh;
-    cursor: pointer;
-    display: none;
-}
-.logo {
-    width: 15vw;
-    height: 8.4375vw;
-    margin-top: 5vh;
-    background-image: url("logo.png");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
-    position: absolute;
-    color-scheme: only light;
-}
-
-.wrapper {
-    position: relative;
-    top: 15vh;
-    width: 63vw;
-    margin: auto;
-}
-
-.search_box{
-    background: #fff;
-    border-radius: 0.5vw;
-    height: 3vw;
-    display: flex;
-    padding: 0.5vw;
-    box-shadow: 0 8px 6px -10px #b3c6ff;
-}
-@media (prefers-color-scheme: dark) {
-    .search_box{
-        background: #1e2122;
-        box-shadow: 0 8px 6px -10px #000000;
-    }
-}
-
-.wrapper .search_box .dropdown{
-  width: 7vw;
-  border-right: 2px solid #dde2f1;
-  color: #9fa3b1;
-  position: relative;
-  cursor: pointer;
-}
-@media (prefers-color-scheme: dark) {
-    .wrapper .search_box .dropdown{
-        border-right: 2px solid #343a3c;
-        color: #f8f9fa;
-    }
-}
-
-.wrapper .search_box .dropdown .default_option{
-    display: block;
-    background: url(favicons/google.png) no-repeat;
-    width: 3vw;
-    height: 3vw;
-    margin-left: 1vw;
-    background-size: 3vw;
-    border: none;
-}
-
-.wrapper .search_box .dropdown ul{
-    z-index: 1;
-    position: absolute;
-    font-size: 2vw;
-    list-style-type: none;
-    background: #fff;
-    width: 16vw;
-    border-radius: 0.5vw;
-    padding: 1vw;
-    display: none;
-    box-shadow: 0.5vw 0.5vw 2vw -0.5vw #b3c6ff;
-}
-@media (prefers-color-scheme: dark) {
-    .wrapper .search_box .dropdown ul{
-        background: #1e2122;
-        box-shadow: 0.5vw 0.5vw 2vw -0.5vw #000000;
-    }
-}
-
-.wrapper .search_box .dropdown ul.active{
-  display: block;
-}
-
-.wrapper .search_box .dropdown ul li{
-  padding-bottom: 20px;
-}
-
-.wrapper .search_box .dropdown ul li img {
-    width: 2vw;
-    height: 2vw;
-    display: block;
-    float: left;
-    margin-right: 0.5vw;
-    color-scheme: only light;
-}
-
-.wrapper .search_box .dropdown ul li:last-child{
-  padding-bottom: 0;
-}
-
-.wrapper .search_box .dropdown ul li:hover{
-  color: #6f768d;
-}
-
-.wrapper .search_box .dropdown:before{
-    content: "";
-    position: absolute;
-    top: 1.2vw;
-    right: 1vw;
-    border: 0.45vw solid;
-    border-color: #5078ef transparent transparent transparent;
-}
-
-.wrapper .search_box .search_field{
-  width: 100%;
-  height: 100%;
-  position: relative;
-  display: flex;
-}
-
-.wrapper .search_box .search_field .input{
-    width: 100%;
-    height: 100%;
-    border: 0px;
-    font-size: 1.5vw;
-    padding-left: 1vw;
-    padding-right: 3vw;
-    color: #6f768d;
-    flex-grow: 1;
-}
-@media (prefers-color-scheme: dark) {
-    .wrapper .search_box .search_field .input{
-        color: #f8f9fa;
-        background-color: #1e2122;
-    }
-}
-
-.wrapper .search_box .search_field .fas{
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  font-size: 22px;
-  color: #5078ef;
-  cursor: pointer;
-}
-@media (prefers-color-scheme: dark) {
-    .wrapper .search_box .search_field .fas{
-        color: #f8f9fa;
-    }
-}
-
-.wrapper .search_box .search_action_container{
-    border-left: 2px solid #dde2f1;
-    width: 4vw;
-    cursor: pointer;
-    margin-left: 2px;
-}
-@media (prefers-color-scheme: dark) {
-    .wrapper .search_box .search_action_container{
-        border-left: 2px solid #343a3c;
-    }
-}
-
-.wrapper .search_box .search_action_container .mic{
-    width: 3vw;
-    height: 2.4vw;
-    margin: 0.3vw;
-    background-image: url(mic.svg);
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
-}
-
-.wrapper .search_box .search_action_container .lenz{
-    width: 3vw;
-    height: 2.4vw;
-    margin: 0.3vw;
-    background-image: url(search.svg);
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
-    display: none;
-}
-
-::-webkit-input-placeholder { /* Chrome/Opera/Safari */
-    color: #9fa3b1;
-}
-::-moz-placeholder { /* Firefox 19+ */
-    color: #9fa3b1;
-}
-
-/*
-Phones (narrow, or short in landscape): sizes in CSS pixels (dp) instead of parts of the screen,
-the logo and the search bar in the flow, the speed dial in two columns of 56px tiles.
-*/
-@media (max-width: 600px), (max-height: 420px) {
-    #suggestions {
-        width: calc(100% - 8px);
-        max-width: 600px;
-        top: 0;
-        margin: 4px auto 16px;
-        -webkit-border-horizontal-spacing: 12px;
-        -webkit-border-vertical-spacing: 12px !important;
-        border-spacing: 12px;
-    }
-    .sugg {
-        box-sizing: border-box;
-        height: 56px;
-        padding: 8px 10px;
-        border-radius: 8px;
-    }
-    .sugg:hover {
-        border-radius: 8px;
-    }
-    .sugg-ico {
-        width: 32px;
-        height: 32px;
-        margin-top: 2px;
-        border-radius: 6px;
-    }
-    .sugg-title {
-        margin-left: 42px;
-        font-size: 14px;
-        line-height: 20px;
-    }
-    .sugg-desk {
-        margin-left: 42px;
-        font-size: 12px;
-        line-height: 16px;
-    }
-    /* a bigger touch target over the right edge of the tile */
-    .more {
-        width: 16px;
-        padding: 10px 8px;
-        margin: -8px -10px 0 0;
-    }
-    .logo {
-        position: relative;
-        width: 160px;
-        height: 90px;
-        margin: 24px auto 0;
-    }
-    .wrapper {
-        top: 0;
-        width: calc(100% - 32px);
-        max-width: 576px;
-        margin: 16px auto 0;
-    }
-    .search_box {
-        height: 40px;
-        padding: 4px;
-        border-radius: 8px;
-    }
-    .wrapper .search_box .dropdown {
-        width: 56px;
-    }
-    .wrapper .search_box .dropdown .default_option {
-        width: 28px;
-        height: 28px;
-        margin: 6px 0 0 6px;
-        background-size: 28px;
-    }
-    .wrapper .search_box .dropdown:before {
-        top: 18px;
-        right: 6px;
-        border-width: 5px;
-    }
-    .wrapper .search_box .dropdown ul {
-        font-size: 16px;
-        width: 180px;
-        padding: 12px;
-        border-radius: 8px;
-        box-shadow: 4px 4px 16px -4px #b3c6ff;
-    }
-    .wrapper .search_box .dropdown ul li img {
-        width: 20px;
-        height: 20px;
-        margin-right: 8px;
-    }
-    .wrapper .search_box .search_field .input {
-        font-size: 16px;
-        padding-left: 12px;
-        padding-right: 8px;
-    }
-    .wrapper .search_box .search_action_container {
-        width: 44px;
-    }
-    .wrapper .search_box .search_action_container .mic,
-    .wrapper .search_box .search_action_container .lenz {
-        width: 36px;
-        height: 24px;
-        margin: 8px 4px;
-    }
-}
-/*
-Tablets (touch screens wider than phones; TVs have no coarse pointer): a bigger touch target for the menu
-of a tile, its padding taken back by margins so the tile keeps its layout.
-*/
-@media (any-pointer: coarse) and (min-width: 601px) and (min-height: 421px) {
-    .more {
-        padding: 12px 16px;
-        margin: calc(1vh - 12px) -1vw -12px -16px;
-    }
-}
-@media (prefers-color-scheme: dark) and (max-width: 600px), (prefers-color-scheme: dark) and (max-height: 420px) {
-    .wrapper .search_box .dropdown ul {
-        box-shadow: 4px 4px 16px -4px #000000;
-    }
+@media (min-width: 701px) and (max-height: 460px) {
+    .shell { padding: 12px 28px 20px; }
+    .header { margin-bottom: 10px; }
+    .section-head { margin: 5px 0 10px; }
+    .sugg { min-height: 97px; padding: 10px; }
+    .mark { width: 34px; height: 34px; font-size: 18px; }
 }
     </style>
 </head>
 <body>
-<div style="height: 100%; width: 100%; position: absolute; left: 0; top: 0; overflow-x: hidden;">
-    <div class="logo"></div>
-    <div class="wrapper">
-        <div class="search_box">
-            <div class="dropdown">
-                <div class="default_option"></div>  
-                <ul id="search-engines-list">
-                  <li data-engine="google"><img src="favicons/google.png" /> Google</li>
-                  <li data-engine="bing"><img src="favicons/bing.png" /> Bing</li>
-                  <li data-engine="yahoo"><img src="favicons/yahoo.png" /> Yahoo!</li>
-                  <li data-engine="ddg"><img src="favicons/ddg.png" /> DuckDuckGo</li>
-                  <li data-engine="yandex"><img src="favicons/yandex.png" /> Yandex</li>
-                  <li data-engine="startpage"><img src="favicons/startpage.png" /> Startpage</li>
-                  <li data-engine="qwant"><img src="favicons/qwant.png" /> Qwant</li>
-                  <li data-engine="custom"><img src="favicons/custom.png" /> Custom</li>
-                </ul>
-            </div>
-            <div class="search_field">
-                <input type="text" id="search-input" class="input" placeholder="搜索或输入网址">
-                <div class="search_action_container">
-                    <div class="mic"></div>
-                    <div class="lenz"></div>
-                </div>
+<main class="shell">
+    <header class="header">
+        <div class="brand">
+            <img class="brand-icon" src="brand.png" alt="">
+            <div>
+                <div class="brand-name">TV Nexus</div>
+                <div class="brand-caption">家庭影音浏览器</div>
             </div>
         </div>
-    </div>
-    <table cellspacing="32" id="suggestions">
-        <tr>
-            <td data-index="0">
-                <div class="sugg" style="margin-left: 0;" id="sugg0">
-                    <img class="sugg-ico" />
-                    <img src="more.svg" class="more" />
-                    <div class="sugg-title">&nbsp;</div>
-                    <div class="sugg-desk">&nbsp;</div>                    
-                </div>
-            </td>
-            <td data-index="1">
-                <div class="sugg" style="margin-left: 0;" id="sugg1">
-                    <img class="sugg-ico" />
-                    <img src="more.svg" class="more" />
-                    <div class="sugg-title">&nbsp;</div>
-                    <div class="sugg-desk">&nbsp;</div>
-                </div>
-            </td>
-        </tr>
-        <tr>
-            <td data-index="2">
-                <div class="sugg" style="margin-left: 0;" id="sugg2">
-                    <img class="sugg-ico" />
-                    <img src="more.svg" class="more" />
-                    <div class="sugg-title">&nbsp;</div>
-                    <div class="sugg-desk">&nbsp;</div>
-                </div>
-            </td>
-            <td data-index="3">
-                <div class="sugg" style="margin-left: 0;" id="sugg3">
-                    <img class="sugg-ico" />
-                    <img src="more.svg" class="more" />
-                    <div class="sugg-title">&nbsp;</div>
-                    <div class="sugg-desk">&nbsp;</div>
-                </div>
-            </td>
-        </tr>
-        <tr>
-            <td data-index="4">
-                <div class="sugg" style="margin-left: 0;" id="sugg4">
-                    <img class="sugg-ico" />
-                    <img src="more.svg" class="more" />
-                    <div class="sugg-title">&nbsp;</div>
-                    <div class="sugg-desk">&nbsp;</div>
-                </div>
-            </td>
-            <td data-index="5">
-                <div class="sugg" style="margin-left: 0;" id="sugg5">
-                    <img class="sugg-ico" />
-                    <img src="more.svg" class="more" />
-                    <div class="sugg-title">&nbsp;</div>
-                    <div class="sugg-desk">&nbsp;</div>
-                </div>
-            </td>
-        </tr>
-        <tr>
-            <td data-index="6">
-                <div class="sugg" style="margin-left: 0;" id="sugg6">
-                    <img class="sugg-ico" />
-                    <img src="more.svg" class="more" />
-                    <div class="sugg-title">&nbsp;</div>
-                    <div class="sugg-desk">&nbsp;</div>
-                </div>
-            </td>
-            <td data-index="7">
-                <div class="sugg" style="margin-left: 0;" id="sugg7">
-                    <img class="sugg-ico" />
-                    <img src="more.svg" class="more" />
-                    <div class="sugg-title">&nbsp;</div>
-                    <div class="sugg-desk">&nbsp;</div>
-                </div>
-            </td>
-        </tr>
-    </table>
-</div>
+    </header>
 
+    <div class="wrapper">
+        <form class="search_box" id="search-form">
+            <div class="dropdown">
+                <button type="button" class="default_option" id="engine-button" data-nav
+                    aria-label="选择搜索引擎" aria-haspopup="menu" aria-expanded="false" aria-controls="search-engines-list">
+                    <img id="engine-icon" alt="" src="favicons/google.png"><span class="chevron" aria-hidden="true"></span>
+                </button>
+                <div class="engine-menu" id="search-engines-list" role="menu" aria-label="搜索引擎" hidden>
+                    <button type="button" class="engine-option" role="menuitemradio" aria-checked="false" data-engine="google"><img alt="" src="favicons/google.png">Google</button>
+                    <button type="button" class="engine-option" role="menuitemradio" aria-checked="false" data-engine="bing"><img alt="" src="favicons/bing.png">Bing</button>
+                    <button type="button" class="engine-option" role="menuitemradio" aria-checked="false" data-engine="yahoo"><img alt="" src="favicons/yahoo.png">Yahoo!</button>
+                    <button type="button" class="engine-option" role="menuitemradio" aria-checked="false" data-engine="ddg"><img alt="" src="favicons/ddg.png">DuckDuckGo</button>
+                    <button type="button" class="engine-option" role="menuitemradio" aria-checked="false" data-engine="yandex"><img alt="" src="favicons/yandex.png">Yandex</button>
+                    <button type="button" class="engine-option" role="menuitemradio" aria-checked="false" data-engine="startpage"><img alt="" src="favicons/startpage.png">Startpage</button>
+                    <button type="button" class="engine-option" role="menuitemradio" aria-checked="false" data-engine="qwant"><img alt="" src="favicons/qwant.png">Qwant</button>
+                    <button type="button" class="engine-option" role="menuitemradio" aria-checked="false" data-engine="custom"><img alt="" src="favicons/custom.png">自定义</button>
+                </div>
+            </div>
+            <input class="search-input" type="text" id="search-input" data-nav autocomplete="off" autocapitalize="off" spellcheck="false"
+                placeholder="搜索影片、输入网址或局域网地址" aria-label="搜索或输入网址">
+            <button type="button" class="voice" id="voice-search" data-nav aria-label="语音搜索" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/>
+                </svg>
+            </button>
+            <button type="submit" class="go" data-nav>前往</button>
+        </form>
+        <p class="status" id="home-status" role="status" aria-live="polite">可直接输入 Emby、NAS 的 HTTP(S) 地址</p>
+    </div>
+
+    <section aria-labelledby="links-heading">
+        <div class="section-head">
+            <h1 id="links-heading">常用入口</h1>
+            <button type="button" class="edit" id="edit-links" data-nav aria-pressed="false" hidden>编辑入口</button>
+        </div>
+        <div id="suggestions">
+            <div class="tile-slot">
+                <button type="button" id="sugg0" class="sugg" data-index="0" data-nav disabled>
+                    <span class="mark" aria-hidden="true">·</span><span class="tile-cta" aria-hidden="true">编辑</span>
+                    <span class="tile-copy"><span class="sugg-title"> </span><span class="sugg-desk"> </span></span>
+                </button>
+            </div>
+            <div class="tile-slot">
+                <button type="button" id="sugg1" class="sugg" data-index="1" data-nav disabled>
+                    <span class="mark" aria-hidden="true">·</span><span class="tile-cta" aria-hidden="true">编辑</span>
+                    <span class="tile-copy"><span class="sugg-title"> </span><span class="sugg-desk"> </span></span>
+                </button>
+            </div>
+            <div class="tile-slot">
+                <button type="button" id="sugg2" class="sugg" data-index="2" data-nav disabled>
+                    <span class="mark" aria-hidden="true">·</span><span class="tile-cta" aria-hidden="true">编辑</span>
+                    <span class="tile-copy"><span class="sugg-title"> </span><span class="sugg-desk"> </span></span>
+                </button>
+            </div>
+            <div class="tile-slot">
+                <button type="button" id="sugg3" class="sugg" data-index="3" data-nav disabled>
+                    <span class="mark" aria-hidden="true">·</span><span class="tile-cta" aria-hidden="true">编辑</span>
+                    <span class="tile-copy"><span class="sugg-title"> </span><span class="sugg-desk"> </span></span>
+                </button>
+            </div>
+            <div class="tile-slot">
+                <button type="button" id="sugg4" class="sugg" data-index="4" data-nav disabled>
+                    <span class="mark" aria-hidden="true">·</span><span class="tile-cta" aria-hidden="true">编辑</span>
+                    <span class="tile-copy"><span class="sugg-title"> </span><span class="sugg-desk"> </span></span>
+                </button>
+            </div>
+            <div class="tile-slot">
+                <button type="button" id="sugg5" class="sugg" data-index="5" data-nav disabled>
+                    <span class="mark" aria-hidden="true">·</span><span class="tile-cta" aria-hidden="true">编辑</span>
+                    <span class="tile-copy"><span class="sugg-title"> </span><span class="sugg-desk"> </span></span>
+                </button>
+            </div>
+            <div class="tile-slot">
+                <button type="button" id="sugg6" class="sugg" data-index="6" data-nav disabled>
+                    <span class="mark" aria-hidden="true">·</span><span class="tile-cta" aria-hidden="true">编辑</span>
+                    <span class="tile-copy"><span class="sugg-title"> </span><span class="sugg-desk"> </span></span>
+                </button>
+            </div>
+            <div class="tile-slot">
+                <button type="button" id="sugg7" class="sugg" data-index="7" data-nav disabled>
+                    <span class="mark" aria-hidden="true">·</span><span class="tile-cta" aria-hidden="true">编辑</span>
+                    <span class="tile-copy"><span class="sugg-title"> </span><span class="sugg-desk"> </span></span>
+                </button>
+            </div>
+        </div>
+    </section>
+</main>
+<script src="home-core.js"></script>
 <script src="index.js"></script>
 </body>
 </html>

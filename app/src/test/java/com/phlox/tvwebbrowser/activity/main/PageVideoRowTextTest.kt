@@ -27,6 +27,23 @@ class PageVideoRowTextTest {
     }
 
     @Test
+    fun thePlayerCaptionShowsKnownTrackFrameRate() {
+        val stream = video("https://cdn.example.com/v.mpd", PageVideo.Kind.DASH)
+        assertEquals("TV Nexus · 1080p · 59.94 fps · DASH · example.com",
+            PageVideoRowText.playerCaption("TV Nexus", stream, 1080, "example.com", 59.94f))
+        assertEquals("TV Nexus · 60 fps · DASH",
+            PageVideoRowText.playerCaption("TV Nexus", stream, null, null, 60f))
+    }
+
+    @Test
+    fun unknownFrameRatesAreNotDisplayed() {
+        val stream = video("https://cdn.example.com/v.mpd", PageVideo.Kind.DASH)
+        listOf(null, 0f, -1f, Float.NaN, Float.POSITIVE_INFINITY).forEach { fps ->
+            assertEquals("TV Nexus · DASH", PageVideoRowText.playerCaption("TV Nexus", stream, null, null, fps))
+        }
+    }
+
+    @Test
     fun aFileWithoutAnExtensionHasNoKind() {
         assertEquals("TV Bro player · 720p · example.com",
             PageVideoRowText.playerCaption("TV Bro player", video("https://example.com/video", PageVideo.Kind.FILE), 720,

@@ -24,11 +24,14 @@ object PageVideoRowText {
     /**
      * The caption under the title of the built-in player: its name ([player]), the height of the video track
      * playing (null while unknown), the kind and the [site] of the page (the host of the tab, not the server of the
-     * stream; null to leave it out), as "TV Bro player · 2160p · HLS · example.com"
+     * stream; null to leave it out), as "TV Nexus player · 2160p · 59.94 fps · HLS · example.com"
      */
-    fun playerCaption(player: String, video: PageVideo, height: Int?, site: String?): String = listOfNotNull(
+    fun playerCaption(player: String, video: PageVideo, height: Int?, site: String?, frameRate: Float? = null): String = listOfNotNull(
         player,
         height?.let { "${it}p" },
+        frameRate?.takeIf { it.isFinite() && it > 0f }?.let {
+            String.format(Locale.ROOT, "%.2f", it).trimEnd('0').trimEnd('.') + " fps"
+        },
         kind(video),
         site?.ifEmpty { null },
     ).joinToString(" · ")

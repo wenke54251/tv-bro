@@ -1,0 +1,1 @@
+TV Nexus 0.2.0: Chinese TV start page, large editable shortcuts, directional focus, direct LAN address entry, and built-in player source frame-rate display. Development APKs for WebView and GeckoView.
